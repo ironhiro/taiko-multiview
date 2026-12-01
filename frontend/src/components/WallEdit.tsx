@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import type { LiveStream } from '../lib/types';
 import { ArcadeButton } from './ArcadeButton';
+import { StreamThumbnail } from './StreamThumbnail';
 import { TagChip } from './TagChip';
 
 /**
@@ -175,13 +176,7 @@ export function HiddenTile({
       <div className="tile__body">
         {stream && (
           <>
-            <img
-              className="cover__image"
-              src={stream.thumbnailUrl ?? `https://i.ytimg.com/vi/${stream.videoId}/hqdefault.jpg`}
-              alt=""
-              loading="lazy"
-              decoding="async"
-            />
+            <StreamThumbnail stream={stream} className="cover__image" loading="lazy" />
             <span className="cover__scrim" />
           </>
         )}
