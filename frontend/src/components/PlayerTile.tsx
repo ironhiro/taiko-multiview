@@ -17,6 +17,7 @@ import {
 import { useCoveredTop } from '../lib/stickyCover';
 import { ArcadeButton } from './ArcadeButton';
 import { ChatLink } from './ChatLink';
+import { StreamThumbnail } from './StreamThumbnail';
 import { ChatIcon, TileLabelRow } from './TileLabelRow';
 import { TileEditRow, type TileEditControls } from './WallEdit';
 import { loadYouTubeApi, playerOrigin, PlayerState, type YTPlayer } from '../lib/youtube';
@@ -531,15 +532,11 @@ function IdlePlaceholder({ message }: { message: IdleMessage }) {
 function LoadingCover({ stream, gone }: { stream: LiveStream; gone: boolean }) {
   return (
     <div className={gone ? 'cover cover--gone' : 'cover'} aria-hidden="true">
-      <img className="cover__image" src={thumbnailOf(stream)} alt="" decoding="async" />
+      <StreamThumbnail stream={stream} className="cover__image" still={gone} />
       <span className="cover__scrim" />
       <span className="cover__readout">NOW LOADING</span>
     </div>
   );
-}
-
-function thumbnailOf(stream: LiveStream): string {
-  return stream.thumbnailUrl ?? `https://i.ytimg.com/vi/${stream.videoId}/hqdefault.jpg`;
 }
 
 const COVER_LIMIT_MS = 12_000;
@@ -908,11 +905,9 @@ function ThumbnailPoster({
   onActivate: () => void;
   over?: boolean;
 }) {
-  const poster = thumbnailOf(stream);
-
   return (
     <button type="button" className={over ? 'poster poster--over' : 'poster'} onClick={onActivate}>
-      <img className="poster__image" src={poster} alt="" loading="lazy" decoding="async" />
+      <StreamThumbnail stream={stream} className="poster__image" loading="lazy" />
       <span className="poster__scrim" aria-hidden="true" />
       <span className="poster__play" aria-hidden="true">
         <svg viewBox="0 0 16 16" width="16" height="16">
