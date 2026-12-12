@@ -286,6 +286,23 @@ bounces, glows or lifts.
 - Back on the wall, the layout and the tile with the sound are as they were; the players are
   built again.
 
+## 후원하기 (support link)
+- **Where the server has an address for it** (`Support:Url`), "후원하기" ends the credit strip's
+  line, after the time; where it has none the page has no trace of it. It opens the address in a
+  new tab (the desktop shell hands it to the browser).
+- As quiet as "지난 방송 보기": the same underlined `--text-xs` link in `--color-ink-2` (to
+  `--color-ink` on hover). Not a button, no icon, never 돈 or 카. Its word is the whole of it:
+  nothing about what a supporter gets, since nothing is given.
+- Only in the credit strip: never on a tile, over a player or in the marquee (YouTube's terms on
+  what may be put on and sold around its player).
+- **It never makes the strip taller.** Under 75rem (1,200px), every phone included, the time
+  ("오후 2:15:00 기준") gives up its place to it: beside the longest thing the strip says the two
+  need 1,170px. Wider, both stay. Without an address the time is there at every width, as ever.
+  On a phone its line is 15px, so that where it takes a second one both lines stay within
+  새로고침's 2.25rem.
+- On a phone a thumb reaches it `--space-2xs` past its word, above and to the sides, and
+  `--space-3xs` below.
+
 ## Chat sidebar
 - A computer's browser window 1024px wide or more opens a tile's chat beside the wall: one
   broadcast's chat in a column down the right, between the marquee and the credit strip,
@@ -404,6 +421,7 @@ load there; this file and `tokens.css` win wherever the two differ.
 | ReplayCard | `frontend/src/components/ReplayView.tsx` (`ReplayCard`, `.replay-card`) | Cabinet = `label`, hours = `time`, 미등록 = no `stationId` (TagChip); state default/hover/focus = CSS |
 | ReplayPlayer | `frontend/src/components/ReplayPlayer.tsx` (`.replay-player`, `data-testid="replay-player"`) | Cabinet = `label`, when = `when`, embeddable/blocked = `broadcast.embeddable`; 목록 = `ArcadeButton` icon+text, YouTube = `ArcadeLink` (icon-only on phones) |
 | ReplayLink (credit) | `frontend/src/App.tsx` (`.credit__replay`) | none |
+| SupportLink (credit) | `frontend/src/App.tsx` (`.credit__support`) | shown = the server's `supportUrl` (`/api/venues`); with it the time is `.credit__updated--wide-only` |
 | TileLabelRow | `frontend/src/components/TileLabelRow.tsx` (`.tile__row`) | sound off/on = `sound`; LIVE / behind live = `behindLive` (`{ seconds, onBackToLive }`, `.tile__control--lag`, `data-testid="tile-to-live"`); width regular/narrow = not a prop: each row measures itself (`data-fit` words/icons/no-count/tight/snug, `lib/rowFit.ts`), and phones upright (row ≤390px) keep the icons alone; Cabinet = `cabinet`, Viewers = `viewers`, Tag = `tag` |
 | Tile | `frontend/src/components/PlayerTile.tsx` (`.grid-view .tile`) | device desktop/phone = the phone media block in `styles.css`, not a prop |
 | ChatLink | `frontend/src/components/ChatLink.tsx` (`ChatLink`, an `ArcadeLink`) | in tab (the broadcast's page) / popup (YouTube's pop-out chat) = `inTab`; popup starting at the sign-in = `signIn`; Label = `label`, Icon = `icon`, accessible name = `name` |

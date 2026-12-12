@@ -198,7 +198,7 @@ TAIKO LABS THE BASE Live Streaming 26.09.22 - 2부
 | 주소 | 내용 |
 | --- | --- |
 | `GET /api/health` | 서버 상태, 유튜브 모드, 키 설정 여부 (키 값은 비공개) |
-| `GET /api/venues` | 매장 설정 |
+| `GET /api/venues` | 매장 설정. 후원 링크를 켠 서버는 `supportUrl` 도 |
 | `GET /api/live` | 매장별 현재 방송과 영업 상태 |
 | `POST /api/live/refresh` | 즉시 재조회. `?venueId=` 로 한 매장만 |
 | `GET` · `POST /api/diagnostics` | 프론트엔드 오류 보고. `Diagnostics__ClientReports=true` 일 때만 존재 ([프론트엔드 오류 수집](#프론트엔드-오류-수집)) |
@@ -249,6 +249,7 @@ docker run -p 8080:8080 -e YouTube__Mode=Mock taiko-multiview   # http://localho
 | `Diagnostics__ClientReports` | `true` 면 프론트엔드 오류 보고를 받음 (기본 꺼짐) |
 | `Diagnostics__InfoSampleRate` | 정보성 보고를 받는 세션 비율 0~1 (기본 0) |
 | `Diagnostics__PerClientPerMinute` · `Diagnostics__TotalPerMinute` | 보고 제한: 주소당 분당 (기본 30) · 서버 전체 분당 (기본 300) |
+| `Support__Url` | 후원 링크 주소 (`https://` 절대 주소). 있으면 화면 크레딧 줄에 "후원하기" 링크가 보임 (기본 없음, [후원 링크](#후원-링크)) |
 | `Analytics__CloudflareBeaconToken` | Cloudflare Web Analytics 사이트 토큰. 있으면 페이지에 비컨을 넣음 (기본 없음, [방문 통계](#방문-통계)) |
 
 이미지를 직접 빌드할 때는 `--build-arg BUILD_VERSION=$(git rev-parse --short HEAD)` 를 붙임. 페이지가 오류를 보고할 때 이 값을 빌드 버전으로 보냄 (없으면 `unknown`). CI는 자동으로 넣음.
@@ -306,6 +307,18 @@ az containerapp update -n taiko-multiview -g rg-taiko-multiview --image ghcr.io/
 az containerapp update -n taiko-multiview-dev -g rg-taiko-multiview --set-env-vars Analytics__CloudflareBeaconToken=<토큰>
 # 끄기
 az containerapp update -n taiko-multiview-dev -g rg-taiko-multiview --remove-env-vars Analytics__CloudflareBeaconToken
+```
+
+### 후원 링크
+
+`Support__Url` 에 주소를 넣으면 크레딧 줄(데스크톱은 맨 아래, 폰은 상단 바 바로 아래)에 "후원하기" 링크가 생기고, 새 탭으로 그 주소를 엶. 비어 있으면 링크 자체가 없음. 링크가 켜져 있으면 폭 1200px 미만(폰 포함)에서는 "기준 시각"을 숨겨 크레딧 줄 높이를 유지. 서비스를 바꾸거나 링크를 다시 발급받아도 주소만 바꾸면 되고 이미지는 그대로.
+
+`https://` 로 시작하는 절대 주소만 받음. 그 밖의 값(`http://`, `javascript:`, 상대 경로 등)이면 링크를 끄고 시작 로그에 경고. 주소는 `/api/venues` 응답의 `supportUrl` 로 나가므로 누구나 볼 수 있음. 이미 열려 있던 탭에는 새로 고친 뒤에 반영.
+
+```bash
+az containerapp update -n taiko-multiview-dev -g rg-taiko-multiview --set-env-vars "Support__Url=https://example.com/support"
+# 끄기
+az containerapp update -n taiko-multiview-dev -g rg-taiko-multiview --remove-env-vars Support__Url
 ```
 
 ### 프론트엔드 오류 수집

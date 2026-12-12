@@ -17,6 +17,23 @@ function stalledFetch() {
   );
 }
 
+describe('the venue list', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.stubGlobal('window', {});
+  });
+
+  it('brings the support address where the server has one, and none where it does not say', async () => {
+    const answer = (body: object) => vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify(body))));
+
+    answer({ version: 3, venues: [], supportUrl: 'https://example.com/support' });
+    expect(await api.fetchVenues()).toEqual({ version: 3, venues: [], supportUrl: 'https://example.com/support' });
+
+    answer({ version: 3, venues: [] });
+    expect((await api.fetchVenues()).supportUrl).toBeNull();
+  });
+});
+
 describe('reads that stall', () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => {

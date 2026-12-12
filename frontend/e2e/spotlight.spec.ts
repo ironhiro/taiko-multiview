@@ -430,7 +430,9 @@ test.describe('크게 보기, desktop', () => {
     await expect(page.locator('.tile--spotlight')).toHaveCount(1);
     expect(await everyPlayerBehind(page)).toBe(9);
     // The watchdog's next tick puts the button in LIVE's place on every tile, large and small.
-    await expect(page.getByTestId('tile-to-live')).toHaveCount(9, { timeout: 8_000 });
+    // It comes every 5 seconds (WATCH_INTERVAL_MS) and nine players fall behind over more than
+    // one of them on a slow machine, so the wait is several ticks long.
+    await expect(page.getByTestId('tile-to-live')).toHaveCount(9, { timeout: 25_000 });
     await expect(page.locator('.tile--spotlight').getByTestId('tile-to-live')).toHaveCount(1);
     // Development builds each player twice (StrictMode); what counts is that no more come.
     await page.waitForTimeout(500);
