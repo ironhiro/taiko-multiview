@@ -98,6 +98,7 @@ builder.Services.Configure<YouTubeOptions>(builder.Configuration.GetSection(YouT
 builder.Services.Configure<VenuesOptions>(builder.Configuration.GetSection(VenuesOptions.SectionName));
 builder.Services.Configure<ClientDiagnosticsOptions>(builder.Configuration.GetSection(ClientDiagnosticsOptions.SectionName));
 builder.Services.Configure<WebAnalyticsOptions>(builder.Configuration.GetSection(WebAnalyticsOptions.SectionName));
+builder.Services.Configure<SupportOptions>(builder.Configuration.GetSection(SupportOptions.SectionName));
 
 // Google sign-in and the chat read with it (GoogleSignInEndpoints): on with an OAuth client
 // configured (Google:ClientId, and Google:ClientSecret from user-secrets or a Container Apps
@@ -200,6 +201,10 @@ var beacon = hasFrontend
         app.Environment.WebRootFileProvider,
         app.Logger)
     : null;
+// 후원하기, when Support:Url is set (README "후원 링크"). Read once, so a wrong value is warned
+// about at start-up rather than on every request.
+var supportUrl = SupportLink.Resolve(app.Services.GetRequiredService<IOptions<SupportOptions>>().Value.Url, app.Logger);
+
 var contentSecurityPolicy = ContentSecurityPolicy(beacon is null ? null : WebAnalyticsBeacon.ScriptOrigin);
 
 app.UseForwardedHeaders();
@@ -297,11 +302,12 @@ app.MapGet("/api/venues", async (
     {
         Version = registry.Version,
         Venues = registry.All.Select(venue => DescribeVenue(venue, avatarByChannel)).ToList(),
+        SupportUrl = supportUrl,
     });
 })
     .WithTags("매장")
     .WithSummary("매장 설정")
-    .WithDescription("venues.json의 매장 목록: 이름, 색, 로고, 유튜브 채널, 구역과 기체. 로고를 따로 지정하지 않은 매장은 채널 프로필 사진을 씁니다.");
+    .WithDescription("venues.json의 매장 목록: 이름, 색, 로고, 유튜브 채널, 구역과 기체. 로고를 따로 지정하지 않은 매장은 채널 프로필 사진을 씁니다. supportUrl은 후원 링크(Support:Url)를 설정한 서버에만 있습니다.");
 
 // Every venue's current streams in one response, so the venue tabs can show live counts
 // without a request each.

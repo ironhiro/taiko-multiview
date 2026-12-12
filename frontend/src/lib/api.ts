@@ -63,13 +63,21 @@ async function getJson<T>(path: string, init?: RequestInit & { timeoutMs?: numbe
   }
 }
 
-/** The venue list, and the settings version it was built from. */
-export async function fetchVenues(signal?: AbortSignal): Promise<{ venues: Venue[]; version: number }> {
-  const payload = await getJson<{ venues: Venue[]; version?: number }>('/api/venues', {
+export interface LoadedVenues {
+  venues: Venue[];
+  /** The settings version the list was built from. */
+  version: number;
+  /** Where 후원하기 goes; null on a server with no such address set, or too old to say. */
+  supportUrl: string | null;
+}
+
+/** The venue list, and what else the page asks for once as it loads. */
+export async function fetchVenues(signal?: AbortSignal): Promise<LoadedVenues> {
+  const payload = await getJson<{ venues: Venue[]; version?: number; supportUrl?: string }>('/api/venues', {
     signal,
     timeoutMs: REQUEST_TIMEOUT_MS,
   });
-  return { venues: payload.venues, version: payload.version ?? 0 };
+  return { venues: payload.venues, version: payload.version ?? 0, supportUrl: payload.supportUrl ?? null };
 }
 
 /** Every venue's streams in one call, so the venue tabs can show live counts. */

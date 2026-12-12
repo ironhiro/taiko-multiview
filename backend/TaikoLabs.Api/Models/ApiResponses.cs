@@ -40,6 +40,13 @@ public sealed record VenuesResponse
     public required int Version { get; init; }
 
     public required IReadOnlyList<VenueInfo> Venues { get; init; }
+
+    /// <summary>
+    /// Where the credit line's 후원하기 goes (Support:Url); left out when there is none. Not
+    /// about a venue, but every page asks for this once as it loads, and a page that does not
+    /// know the field - an open tab, an older desktop bundle - passes over it.
+    /// </summary>
+    public string? SupportUrl { get; init; }
 }
 
 public sealed record VenueInfo

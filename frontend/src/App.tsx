@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { fetchLive, fetchVenues, requestRefresh } from './lib/api';
+import { fetchLive, fetchVenues, requestRefresh, type LoadedVenues } from './lib/api';
 import type { LiveResponse, Venue, VenueLive } from './lib/types';
 import { isCompactViewport, useCompactDevice } from './lib/useCompactDevice';
 import { setDiagnosticsContext, report } from './lib/diagnostics';
@@ -117,15 +117,18 @@ export default function App() {
   // A failed fetch is tried again with growing waits until it succeeds: without the
   // venues there is nothing to put on the wall.
   const [venuesVersion, setVenuesVersion] = useState<number | null>(null);
+  // Where 후원하기 goes, when the server has an address for it; it comes with the venues.
+  const [supportUrl, setSupportUrl] = useState<string | null>(null);
   // The last failure while the venues are being asked for again; null once they arrive.
   const [venuesRetryError, setVenuesRetryError] = useState<string | null>(null);
   const venuesRetry = useRef<RetryHandle | null>(null);
   const loadRef = useRef<() => Promise<void>>(async () => {});
   const hadVenuesFailure = useRef(false);
 
-  const applyVenues = useCallback((loaded: { venues: Venue[]; version: number }) => {
+  const applyVenues = useCallback((loaded: LoadedVenues) => {
     setVenues(loaded.venues);
     setVenuesVersion(loaded.version);
+    setSupportUrl(loaded.supportUrl);
 
     // Keep the venue on screen if it is still there; otherwise fall back as at start.
     setActiveVenueId((current) => {
@@ -722,12 +725,19 @@ export default function App() {
           {/* No time at all means the server has not polled yet, which is not the same as
               "as of now": saying nothing is the honest answer until the first poll lands. */}
           {activeLive?.updatedAt && (
-            <p className="credit__updated">
+            <p className={supportUrl ? 'credit__updated credit__updated--wide-only' : 'credit__updated'}>
               <time dateTime={activeLive.updatedAt}>
                 {new Date(activeLive.updatedAt).toLocaleTimeString('ko-KR')}
               </time>{' '}
               기준
             </p>
+          )}
+
+          {/* The tabIndex is for Safari, whose Tab passes links over without one. */}
+          {supportUrl && (
+            <a className="credit__support" href={supportUrl} target="_blank" rel="noopener noreferrer" tabIndex={0}>
+              후원하기
+            </a>
           )}
         </div>
 
