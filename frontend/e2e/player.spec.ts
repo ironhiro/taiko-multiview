@@ -182,14 +182,15 @@ test.describe('how far behind live a tile is', () => {
 });
 
 /**
- * Waits for the broadcast's player to have had its delay read at least once: in development
- * React builds each player twice (StrictMode), and the one that stays is measured a moment
- * after the first.
+ * Waits for the broadcast's player to have had its live edge measured: in development React
+ * builds each player twice (StrictMode), and the one that stays is measured a moment after the
+ * first. That is its second read: on the first the tile only seeks to live, and a delay set
+ * between the two would be taken for the edge.
  */
 async function measured(page: Page, videoId: string) {
   await expect
     .poll(() =>
       page.evaluate((id) => window.__fakeYT.players.filter((player) => player.videoId === id).at(-1)?.reads ?? 0, videoId),
     )
-    .toBeGreaterThan(0);
+    .toBeGreaterThan(1);
 }
