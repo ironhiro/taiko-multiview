@@ -82,9 +82,11 @@ function wallBoxes(page: Page) {
 
 /** Every player on the page put 40 seconds behind live; how many frames there are on the wall. */
 async function everyPlayerBehind(page: Page): Promise<number> {
-  // Each measured once at the edge first, as the tile measures a fresh load.
+  // Each measured once at the edge first, as the tile measures a fresh load. That is its second
+  // read: on the first the tile only seeks to live (these broadcasts began half an hour ago), and
+  // a delay set between the two would be taken for the edge, the tile calling itself live for good.
   await expect
-    .poll(() => page.evaluate(() => window.__fakeYT.players.length > 0 && window.__fakeYT.players.every((player) => player.reads > 0)))
+    .poll(() => page.evaluate(() => window.__fakeYT.players.length > 0 && window.__fakeYT.players.every((player) => player.reads > 1)))
     .toBe(true);
   return page.evaluate(() => {
     for (const player of window.__fakeYT.players) {
@@ -430,9 +432,7 @@ test.describe('크게 보기, desktop', () => {
     await expect(page.locator('.tile--spotlight')).toHaveCount(1);
     expect(await everyPlayerBehind(page)).toBe(9);
     // The watchdog's next tick puts the button in LIVE's place on every tile, large and small.
-    // It comes every 5 seconds (WATCH_INTERVAL_MS) and nine players fall behind over more than
-    // one of them on a slow machine, so the wait is several ticks long.
-    await expect(page.getByTestId('tile-to-live')).toHaveCount(9, { timeout: 25_000 });
+    await expect(page.getByTestId('tile-to-live')).toHaveCount(9, { timeout: 8_000 });
     await expect(page.locator('.tile--spotlight').getByTestId('tile-to-live')).toHaveCount(1);
     // Development builds each player twice (StrictMode); what counts is that no more come.
     await page.waitForTimeout(500);
