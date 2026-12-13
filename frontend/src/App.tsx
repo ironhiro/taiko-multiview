@@ -33,6 +33,7 @@ import {
   type OpenChat,
 } from './lib/chatSidebar';
 import { isDesktopShell } from './lib/shell';
+import { isKakaoPayAddress } from './lib/supportLink';
 import { primeAuthStatus } from './lib/googleSignIn';
 import { ChatSidebar } from './components/ChatSidebar';
 import { GridView, type WallEditing } from './components/GridView';
@@ -51,6 +52,7 @@ import {
 } from './components/LayoutPicker';
 import { readStoredSpotlight, storeSpotlight } from './lib/spotlight';
 import { ModeSwitch } from './components/ModeSwitch';
+import { SupportLink } from './components/SupportLink';
 import { ReplayView } from './components/ReplayView';
 import { parseRoute, routeHref, type AppMode, type AppRoute, type ReplayRoute } from './lib/replayRoute';
 
@@ -575,6 +577,14 @@ export default function App() {
 
   // --- render ---------------------------------------------------------------
 
+  const creditClasses = ['credit'];
+  if (viewOptions.length <= 1) {
+    creditClasses.push('credit--mode-line');
+  }
+  if (supportUrl && isKakaoPayAddress(supportUrl)) {
+    creditClasses.push('credit--kakaopay');
+  }
+
   return (
     <div className={chatStream ? 'app app--chat venue-scope' : 'app venue-scope'} style={accentStyle(activeVenue?.accent)}>
       {/* The marquee: the cabinet's lit sign. Who is on screen, and every control. */}
@@ -684,7 +694,7 @@ export default function App() {
       )}
 
       {/* The credit line: what an arcade screen keeps along its bottom edge. */}
-      <footer className={viewOptions.length > 1 ? 'credit' : 'credit credit--mode-line'}>
+      <footer className={creditClasses.join(' ')}>
         <div className="credit__readout" aria-live="polite">
           {liveCount > 0 ? (
             <p className="tally tally--live">
@@ -733,12 +743,7 @@ export default function App() {
             </p>
           )}
 
-          {/* The tabIndex is for Safari, whose Tab passes links over without one. */}
-          {supportUrl && (
-            <a className="credit__support" href={supportUrl} target="_blank" rel="noopener noreferrer" tabIndex={0}>
-              후원하기
-            </a>
-          )}
+          {supportUrl && <SupportLink address={supportUrl} />}
         </div>
 
         <ModeSwitch mode={route.mode} onChange={changeMode} placement="credit" onPhone={viewOptions.length <= 1}>

@@ -529,12 +529,45 @@ input {
 }
 
 /* With 후원하기 after it, the time gives up its place on phones and narrower windows, so the
-   strip is never taller for the link. Beside the longest thing the strip says (오늘 휴무 with
-   its date, 지난 방송 보기, the public-page note) the two need 1,170px. */
-@media (max-width: 74.99rem) {
+   strip is no taller for it. Beside the longest thing the strip says (오늘 휴무 with its date,
+   지난 방송 보기, the public-page note) the time and KakaoPay's button need 1,220px. */
+@media (max-width: 79.99rem) {
   .credit__updated--wide-only {
     display: none;
   }
+}
+
+/* 후원하기 at a KakaoPay address: KakaoPay's own button, as the file has it, as tall as
+   새로고침, and what the strip says closer together to make room for it. All of it centred:
+   on the words' baseline the button would make the line taller. */
+.credit--kakaopay .credit__readout {
+  align-items: center;
+  column-gap: var(--space-xs);
+}
+
+.credit__kakaopay {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2xs);
+}
+
+.credit__kakaopay-label {
+  font-size: var(--text-xs);
+  color: var(--color-ink-3);
+  white-space: nowrap;
+}
+
+/* The first to go, before the time: all of them together need 1,283px. */
+@media (max-width: 84.99rem) {
+  .credit__kakaopay-label {
+    display: none;
+  }
+}
+
+.credit__kakaopay-button,
+.credit__kakaopay-button img {
+  display: block;
 }
 
 .credit__refresh {
@@ -2200,6 +2233,34 @@ input {
   .credit__refresh {
     min-height: 2.25rem;
     font-size: var(--text-sm);
+  }
+
+  /* KakaoPay's button is not to be made smaller, so on a narrow phone what is round it closes
+     up: "10개 송출 중" and the button share 새로고침's line from 360px. */
+  @media (max-width: 374px) {
+    .credit--kakaopay {
+      gap: var(--space-2xs);
+      padding-inline: var(--space-2xs);
+    }
+
+    .credit--kakaopay .credit__readout {
+      column-gap: var(--space-2xs);
+    }
+
+    .credit--kakaopay .credit__refresh {
+      padding-inline: var(--space-2xs);
+    }
+  }
+
+  /* And on a 320px iPhone SE the lamp makes way, the count beside it being as red. */
+  @media (max-width: 343px) {
+    .credit--kakaopay .tally {
+      gap: var(--space-3xs);
+    }
+
+    .credit--kakaopay .tally__lamp {
+      display: none;
+    }
   }
 
   /* The page scrolls now, not the wall. */
